@@ -43,6 +43,15 @@ def get(path):
     raise RuntimeError("Trakt kept failing: " + path)
 
 
+def fanart(answer):
+    """The first item's wide picture (Trakt's fanart, 1280x720) as the collection card's, as CUB's backdrop is."""
+    for it in answer:
+        pics = ((it.get(it.get("type") or "") or {}).get("images") or {}).get("fanart") or []
+        if pics and isinstance(pics[0], str):
+            return pics[0] if pics[0].startswith("http") else "https://" + pics[0]
+    return None
+
+
 def items(answer):
     """A list's items as TMDB paths; one without a TMDB id is left out."""
     out = []
@@ -80,7 +89,10 @@ def main():
         got, total = [], 1
         for page in range(1, LIST_PAGES + 1):
             try:
-                answer, total = get(f"/lists/{l['id']}/items/movie,show?page={page}&limit={PER_PAGE}")
+                images = "&extended=images" if page == 1 else ""
+                answer, total = get(f"/lists/{l['id']}/items/movie,show?page={page}&limit={PER_PAGE}{images}")
+                if page == 1:
+                    l["backdrop_path"] = fanart(answer)
             except urllib.error.HTTPError as e:
                 print("skip list", l["id"], e.code, file=sys.stderr)
                 break
