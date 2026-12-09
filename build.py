@@ -81,7 +81,8 @@ def main():
         for x in answer:
             l = x.get("list") or {}
             lid, name = (l.get("ids") or {}).get("trakt"), (l.get("name") or "").strip()
-            if isinstance(lid, int) and lid > 0 and name and lid not in [k["id"] for k in lists]:
+            # two users' lists of one name (1001 Movies You Must See Before You Die): the more popular, listed first
+            if isinstance(lid, int) and lid > 0 and name and name.casefold() not in [k["title"].casefold() for k in lists]:
                 lists.append({"id": lid, "title": name, "backdrop_path": None})
     pages = {}
     kept = []
